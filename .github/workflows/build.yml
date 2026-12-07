@@ -1,1 +1,27 @@
 
+name: Build YouTube Wii U
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: devkitpro/devkitppc:latest
+    steps:
+      - name: Install WUT
+        run: |
+          dkp-pacman -Sy --noconfirm wut
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Build
+        run: make
+      - name: Upload WUHB
+        uses: actions/upload-artifact@v4
+        with:
+          name: YouTubeWiiU
+          path: YouTubeWiiU.wuhb
+
