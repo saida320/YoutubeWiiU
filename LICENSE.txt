@@ -1,0 +1,2 @@
+This project scaffold is provided for personal homebrew development.
+Third-party SDKs and libraries retain their own licenses.
