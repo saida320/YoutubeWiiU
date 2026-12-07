@@ -1,34 +1,46 @@
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 #include <whb/proc.h>
+#include <whb/gfx.h>
 #include <whb/log.h>
 #include <whb/log_console.h>
-#include <coreinit/time.h>
-#include <coreinit/thread.h>
+#include <coreinit/screen.h>
+#include <coreinit/cache.h>
 
 int main(int argc, char **argv)
 {
-    (void)argc;
-    (void)argv;
-
     WHBProcInit();
+    WHBGfxInit();
     WHBLogConsoleInit();
 
-    WHBLogPrintf("YouTube Wii U");
-    WHBLogPrintf("------------------------------");
-    WHBLogPrintf("Aroma native app scaffold");
-    WHBLogPrintf("");
-    WHBLogPrintf("Build test: OK");
-    WHBLogPrintf("");
-    WHBLogPrintf("Next milestones:");
-    WHBLogPrintf("1. TV + GamePad GX2 interface");
-    WHBLogPrintf("2. Search and metadata");
-    WHBLogPrintf("3. Playback feasibility");
+    OSScreenInit();
+    OSScreenEnableEx(SCREEN_TV, TRUE);
+    OSScreenEnableEx(SCREEN_DRC, TRUE);
 
-    while (WHBProcIsRunning()) {
-        WHBLogConsoleDraw();
-        OSSleepTicks(OSMillisecondsToTicks(16));
+    while (WHBProcIsRunning())
+    {
+        OSScreenClearBufferEx(SCREEN_TV, 0x000000FF);
+        OSScreenClearBufferEx(SCREEN_DRC, 0x000000FF);
+
+        OSScreenPutFontEx(SCREEN_TV, 2, 2, "YouTube Wii U");
+        OSScreenPutFontEx(SCREEN_TV, 2, 5, "Home");
+        OSScreenPutFontEx(SCREEN_TV, 2, 7, "Search");
+        OSScreenPutFontEx(SCREEN_TV, 2, 9, "Subscriptions");
+        OSScreenPutFontEx(SCREEN_TV, 2, 11, "Library");
+
+        OSScreenPutFontEx(SCREEN_DRC, 2, 2, "YouTube Wii U");
+        OSScreenPutFontEx(SCREEN_DRC, 2, 5, "GamePad");
+        OSScreenPutFontEx(SCREEN_DRC, 2, 7, "Touch UI coming soon!");
+
+        OSScreenFlipBuffersEx(SCREEN_TV);
+        OSScreenFlipBuffersEx(SCREEN_DRC);
     }
 
     WHBLogConsoleFree();
+    WHBGfxShutdown();
     WHBProcShutdown();
+
     return 0;
 }
