@@ -1,26 +1,36 @@
 
-#include <stdio.h>
+#include <malloc.h>
+#include <stdbool.h>
 #include <stdlib.h>
-#include <string.h>
-#include <whb/proc.h>
-#include <whb/gfx.h>
-#include <whb/log.h>
-#include <whb/log_console.h>
 #include <coreinit/screen.h>
-#include <coreinit/cache.h>
+#include <whb/proc.h>
 
-int main(int argc, char **argv)
+int main(void)
 {
     WHBProcInit();
-    WHBGfxInit();
-    WHBLogConsoleInit();
-
     OSScreenInit();
+
+    size_t tvSize = OSScreenGetBufferSizeEx(SCREEN_TV);
+    size_t drcSize = OSScreenGetBufferSizeEx(SCREEN_DRC);
+
+    void *tvBuffer = memalign(0x100, tvSize);
+    void *drcBuffer = memalign(0x100, drcSize);
+
+    if (!tvBuffer || !drcBuffer) {
+        free(tvBuffer);
+        free(drcBuffer);
+        OSScreenShutdown();
+        WHBProcShutdown();
+        return 1;
+    }
+
+    OSScreenSetBufferEx(SCREEN_TV, tvBuffer);
+    OSScreenSetBufferEx(SCREEN_DRC, drcBuffer);
+
     OSScreenEnableEx(SCREEN_TV, TRUE);
     OSScreenEnableEx(SCREEN_DRC, TRUE);
 
-    while (WHBProcIsRunning())
-    {
+    while (WHBProcIsRunning()) {
         OSScreenClearBufferEx(SCREEN_TV, 0x000000FF);
         OSScreenClearBufferEx(SCREEN_DRC, 0x000000FF);
 
@@ -32,15 +42,19 @@ int main(int argc, char **argv)
 
         OSScreenPutFontEx(SCREEN_DRC, 2, 2, "YouTube Wii U");
         OSScreenPutFontEx(SCREEN_DRC, 2, 5, "GamePad");
-        OSScreenPutFontEx(SCREEN_DRC, 2, 7, "Touch UI coming soon!");
+        OSScreenPutFontEx(SCREEN_DRC, 2, 7, "Basic display test");
 
         OSScreenFlipBuffersEx(SCREEN_TV);
         OSScreenFlipBuffersEx(SCREEN_DRC);
     }
 
-    WHBLogConsoleFree();
-    WHBGfxShutdown();
-    WHBProcShutdown();
+    OSScreenEnableEx(SCREEN_TV, FALSE);
+    OSScreenEnableEx(SCREEN_DRC, FALSE);
+    OSScreenShutdown();
 
+    free(tvBuffer);
+    free(drcBuffer);
+
+    WHBProcShutdown();
     return 0;
 }
