@@ -6,6 +6,7 @@
 #include <coreinit/screen.h>
 #include <vpad/input.h>
 #include <whb/proc.h>
+#include <coreinit/time.h>
 
 #define MENU_COUNT 5
 
