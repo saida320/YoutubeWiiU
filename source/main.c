@@ -4,9 +4,9 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <coreinit/screen.h>
+#include <coreinit/time.h>
 #include <vpad/input.h>
 #include <whb/proc.h>
-#include <coreinit/time.h>
 
 #define MENU_COUNT 5
 
@@ -63,6 +63,7 @@ int main(void)
 
     OSScreenSetBufferEx(SCREEN_TV, tvBuffer);
     OSScreenSetBufferEx(SCREEN_DRC, drcBuffer);
+
     OSScreenEnableEx(SCREEN_TV, TRUE);
     OSScreenEnableEx(SCREEN_DRC, TRUE);
 
@@ -101,6 +102,9 @@ int main(void)
 
         OSScreenFlipBuffersEx(SCREEN_TV);
         OSScreenFlipBuffersEx(SCREEN_DRC);
+
+        // 約60FPSに制限
+        OSSleepTicks(OSMicrosecondsToTicks(16667));
     }
 
     OSScreenEnableEx(SCREEN_TV, FALSE);
