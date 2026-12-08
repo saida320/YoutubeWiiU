@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <coreinit/screen.h>
 #include <coreinit/time.h>
+#include <coreinit/thread.h>
 #include <vpad/input.h>
 #include <whb/proc.h>
 
@@ -31,6 +32,7 @@ static void drawMenu(int screen, int selected, const char *message)
         snprintf(line, sizeof(line), "%s %s",
                  (i == selected) ? ">" : " ",
                  menuItems[i]);
+
         OSScreenPutFontEx(screen, 3, 6 + (i * 2), line);
     }
 
@@ -103,17 +105,19 @@ int main(void)
         OSScreenFlipBuffersEx(SCREEN_TV);
         OSScreenFlipBuffersEx(SCREEN_DRC);
 
-        // 約60FPSに制限
+        // 約60FPSの間隔で待機
         OSSleepTicks(OSMicrosecondsToTicks(16667));
     }
 
     OSScreenEnableEx(SCREEN_TV, FALSE);
     OSScreenEnableEx(SCREEN_DRC, FALSE);
+
     OSScreenShutdown();
 
     free(tvBuffer);
     free(drcBuffer);
 
     WHBProcShutdown();
+
     return 0;
 }
